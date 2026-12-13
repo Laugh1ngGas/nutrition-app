@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useFridge, removeFridgeItem } from "@/integrations/api/hooks";
 import type { FridgeItem } from "@/integrations/api/types";
 import { toast } from "sonner";
-import { categoryEmoji, daysUntil } from "@/lib/fridge";
+import { daysUntil } from "@/lib/fridge";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/fridge")({ component: FridgePage });
@@ -102,8 +102,9 @@ function FridgePage() {
             const days = daysUntil(item.expiry_date);
             return (
               <div key={item.id} className="group rounded-2xl border border-border bg-card p-4 shadow-card transition hover:shadow-card-lg">
-                <div className="flex items-start justify-between">
-                  <div className="text-3xl">{categoryEmoji(item.category)}</div>
+                {/* Category emoji off for now: categories can be wrong (eggs were "dairy") */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="pt-1 font-semibold">{item.name}</div>
                   <button
                     onClick={() => handleRemove(item)}
                     disabled={removingId === item.id}
@@ -113,7 +114,6 @@ function FridgePage() {
                     {removingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   </button>
                 </div>
-                <div className="mt-2 font-semibold">{item.name}</div>
                 <div className="mt-1 text-sm text-muted-foreground">
                   {item.quantity != null ? `${Number(item.quantity)} ${t(`unit.${item.unit}`)}` : t(`unit.${item.unit}`)}
                 </div>
