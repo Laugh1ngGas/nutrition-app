@@ -10,6 +10,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
 import { I18nProvider, useI18n } from "@/lib/i18n";
+import { themeScript } from "@/lib/theme";
 
 import appCss from "../styles.css?url";
 
@@ -86,8 +87,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The theme script adds "dark" before React loads, so the class differs from the server's HTML
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <HeadContent />
       </head>
       <body>

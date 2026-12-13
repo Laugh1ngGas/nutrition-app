@@ -28,6 +28,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { AiChatBubble } from "@/components/ai/AiChatBubble";
 import { LanguageSwitch, useI18n } from "@/lib/i18n";
+import { setDarkTheme } from "@/lib/theme";
 import type { MessageKey } from "@/locales/en";
 
 const nav: { to: string; label: MessageKey; icon: typeof LayoutDashboard; dot?: boolean }[] = [
@@ -165,9 +166,12 @@ function UserMenu({ initials }: { initials: string }) {
   const [dark, setDark] = useState(false);
   const { t } = useI18n();
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
+  // The page already has the saved theme (see lib/theme.ts); the switch only reflects it
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  const toggleDark = (on: boolean) => {
+    setDark(on);
+    setDarkTheme(on);
+  };
 
   const handleLogout = () => {
     logout();
@@ -212,7 +216,7 @@ function UserMenu({ initials }: { initials: string }) {
               <MenuItem icon={TrendingUp} label={t("shell.myProgress")} onClick={() => { setOpen(false); navigate({ to: "/progress" }); }} />
               <div className="flex items-center justify-between rounded-md px-3 py-2 text-sm">
                 <span className="flex items-center gap-3"><Moon className="h-4 w-4" /> {t("shell.darkMode")}</span>
-                <Switch checked={dark} onCheckedChange={setDark} />
+                <Switch checked={dark} onCheckedChange={toggleDark} />
               </div>
             </div>
             <div className="h-px bg-border" />
