@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { AlertTriangle, Barcode, Loader2, Plus, Search, Sparkles } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 import { AiScanTab } from "./AiScanTab";
 import {
   useFoodSearch,
@@ -56,7 +57,7 @@ export function AddIngredientDialog({
   onAdded: () => void;
 }) {
   const { t } = useI18n();
-  // Camera features (barcode, AI photo scan) only on phones; desktop searches
+  // The barcode scanner needs a live camera, so it's phone-only; the AI scan also takes an uploaded photo
   const isMobile = useIsMobile();
   const [mode, setMode] = useState<"search" | "scan" | "ai">("search");
   const [step, setStep] = useState<Step>("pick");
@@ -166,22 +167,11 @@ export function AddIngredientDialog({
           <DialogTitle>{t("addIng.title")}</DialogTitle>
         </DialogHeader>
 
-        {step === "pick" && !isMobile && (
-          <SearchTab
-            query={query}
-            setQuery={setQuery}
-            results={results ?? []}
-            loading={searching}
-            onPick={pickFood}
-            onCreateNew={() => startCreateNew()}
-          />
-        )}
-
-        {step === "pick" && isMobile && (
+        {step === "pick" && (
           <Tabs value={mode} onValueChange={(v) => setMode(v as "search" | "scan" | "ai")}>
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className={cn("grid w-full", isMobile ? "grid-cols-3" : "grid-cols-2")}>
               <TabsTrigger value="search"><Search className="h-4 w-4" /> {t("addIng.search")}</TabsTrigger>
-              <TabsTrigger value="scan"><Barcode className="h-4 w-4" /> {t("addIng.barcodeShort")}</TabsTrigger>
+              {isMobile && <TabsTrigger value="scan"><Barcode className="h-4 w-4" /> {t("addIng.barcodeShort")}</TabsTrigger>}
               <TabsTrigger value="ai"><Sparkles className="h-4 w-4" /> {t("addIng.aiScan")}</TabsTrigger>
             </TabsList>
 
@@ -196,9 +186,11 @@ export function AddIngredientDialog({
               />
             </TabsContent>
 
-            <TabsContent value="scan" className="mt-4">
-              <ScanTab onDetected={handleBarcodeDetected} />
-            </TabsContent>
+            {isMobile && (
+              <TabsContent value="scan" className="mt-4">
+                <ScanTab onDetected={handleBarcodeDetected} />
+              </TabsContent>
+            )}
 
             <TabsContent value="ai" className="mt-4">
               <AiScanTab

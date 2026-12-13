@@ -346,6 +346,8 @@ export const en = {
   "aiScan.intro": "Take a photo of your groceries or your open fridge. The AI lists what it sees, and you choose what to add.",
   "aiScan.takePhoto": "Take a photo",
   "aiScan.fromGallery": "Choose from gallery",
+  "aiScan.introDesktop": "Upload a photo of your groceries or your open fridge. The AI lists what it sees, and you choose what to add.",
+  "aiScan.upload": "Upload a photo",
   "aiScan.recognizing": "Looking for ingredients…",
   "aiScan.slow": "The first scan after a break takes longer while the AI wakes up (up to a minute).",
   "aiScan.found": { one: "Found {count} item", other: "Found {count} items" },

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useI18n } from "@/lib/i18n";
 import { addFridgeItemsBatch, recognizeIngredients } from "@/integrations/api/hooks";
 import type { UnitType } from "@/integrations/api/types";
@@ -44,6 +45,7 @@ async function photoToDataUrl(file: File): Promise<string> {
 
 export function AiScanTab({ onSaved }: { onSaved: () => void }) {
   const { t, lang } = useI18n();
+  const isMobile = useIsMobile();
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -155,14 +157,23 @@ export function AiScanTab({ onSaved }: { onSaved: () => void }) {
         {fileInputs}
         <div className="flex items-start gap-3 rounded-xl bg-primary/5 p-4 text-sm text-muted-foreground">
           <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          {t("aiScan.intro")}
+          {t(isMobile ? "aiScan.intro" : "aiScan.introDesktop")}
         </div>
-        <Button className="h-12 w-full" onClick={() => cameraRef.current?.click()}>
-          <Camera /> {t("aiScan.takePhoto")}
-        </Button>
-        <Button variant="outline" className="w-full" onClick={() => galleryRef.current?.click()}>
-          <ImageUp /> {t("aiScan.fromGallery")}
-        </Button>
+        {isMobile ? (
+          <>
+            <Button className="h-12 w-full" onClick={() => cameraRef.current?.click()}>
+              <Camera /> {t("aiScan.takePhoto")}
+            </Button>
+            <Button variant="outline" className="w-full" onClick={() => galleryRef.current?.click()}>
+              <ImageUp /> {t("aiScan.fromGallery")}
+            </Button>
+          </>
+        ) : (
+          // Computers have no camera app to open, so they upload a photo
+          <Button className="h-12 w-full" onClick={() => galleryRef.current?.click()}>
+            <ImageUp /> {t("aiScan.upload")}
+          </Button>
+        )}
       </div>
     );
   }
