@@ -17,7 +17,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { categoryEmoji, daysUntil } from "@/lib/fridge";
+import { daysUntil } from "@/lib/fridge";
 import { expiryStatus } from "@/lib/mock-data";
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/locales/en";
@@ -93,7 +93,7 @@ function Dashboard() {
                       : "bg-destructive/15 text-destructive";
                   return (
                     <span key={i.id} className={cn("rounded-full px-3 py-1 text-xs font-medium", tint)}>
-                      {categoryEmoji(i.category)} {i.name}
+                      {i.name}
                     </span>
                   );
                 })}

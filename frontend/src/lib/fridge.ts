@@ -7,6 +7,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
   canned: "🥫", eggs: "🥚", oils: "🫒", nuts: "🥜", legumes: "🫘",
 };
 
+// Not shown anywhere for now: categories aren't reliable yet (eggs were filed under dairy)
 export function categoryEmoji(category?: string | null): string {
   if (!category) return "🥘";
   return CATEGORY_EMOJI[category.toLowerCase()] ?? "🥘";
