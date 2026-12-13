@@ -18,7 +18,16 @@ CATEGORY = {
     "Cereal Grains and Pasta": "grains", "Snacks": "snacks", "Alcoholic Beverages": "beverages",
     "American Indian/Alaska Native Foods": None, "Meals, Entrees, and Side Dishes": None,
 }
-USDA_PORTIONS = ["cup", "tbsp", "tsp", "clove", "slice", "stick", "can", "bunch", "head", "sprig", "leaf", "stalk"]
+
+
+def category(u):
+    # USDA groups eggs with dairy; eggs are no dairy product (and not the dairy allergen)
+    if u["cat"] == "Dairy and Egg Products" and u["desc"].startswith("Egg"):
+        return "eggs"
+    return CATEGORY.get(u["cat"])
+
+
+USDA_PORTIONS =["cup", "tbsp", "tsp", "clove", "slice", "stick", "can", "bunch", "head", "sprig", "leaf", "stalk"]
 
 # Hand-set ingredients the model left out are added as well
 known = {k.lower() for k in matches}
@@ -46,7 +55,7 @@ for name, m in sorted(matches.items(), key=lambda kv: kv[0].lower()):
         "name": name,
         "fdc": u["fdc"] if u else None,
         "usda": u["desc"] if u else None,
-        "category": m.get("category") or (CATEGORY.get(u["cat"]) if u else None),
+        "category": m.get("category") or (category(u) if u else None),
         "per100": {"kcal": n.get("kcal", 0), "protein": n.get("protein", 0), "carbs": n.get("carbs", 0),
                    "fat": n.get("fat", 0), "fiber": n.get("fiber", 0)} if n else None,
         "g": {k: round(v, 1) for k, v in g.items()},
