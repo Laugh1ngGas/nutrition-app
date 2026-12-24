@@ -80,7 +80,7 @@ router.get('/fridge', authenticate, fridgeCtrl.getFridgeItems);
 router.get('/fridge/expiring', authenticate, fridgeCtrl.getExpiringItems);
 router.post('/fridge', authenticate, fridgeCtrl.fridgeItemValidation, validate, fridgeCtrl.addFridgeItem);
 router.post('/fridge/batch', authenticate, fridgeCtrl.fridgeBatchValidation, validate, fridgeCtrl.addFridgeItemsBatch);
-router.patch('/fridge/:id', authenticate, fridgeCtrl.updateFridgeItem);
+router.patch('/fridge/:id', authenticate, fridgeCtrl.fridgeUpdateValidation, validate, fridgeCtrl.updateFridgeItem);
 router.delete('/fridge/:id', authenticate, fridgeCtrl.removeFridgeItem);
 
 // ── Recipes ──────────────────────────────────────────────────────────

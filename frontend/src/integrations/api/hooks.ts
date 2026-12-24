@@ -241,7 +241,8 @@ export async function addFridgeItem(payload: {
 
 export async function updateFridgeItem(
   id: string,
-  payload: { quantity?: number; unit?: string; expiry_date?: string }
+  // null clears the quantity or expiry date
+  payload: { quantity?: number | null; unit?: string; expiry_date?: string | null }
 ): Promise<FridgeItem> {
   const { data } = await apiClient.patch(`/fridge/${id}`, payload);
   return data.data;

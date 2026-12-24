@@ -1,5 +1,5 @@
 import { Response, NextFunction } from 'express';
-import { body } from 'express-validator';
+import { body, param } from 'express-validator';
 import { AuthRequest } from '../middleware/auth';
 import { getClient, query } from '../config/database';
 import { AppError } from '../middleware/errorHandler';
@@ -144,19 +144,29 @@ export async function addFridgeItem(req: AuthRequest, res: Response, next: NextF
   }
 }
 
+// null clears quantity or expiry date; a field left out stays as it is
+export const fridgeUpdateValidation = [
+  param('id').isUUID(),
+  // DECIMAL(8,2): larger numbers would be a database error
+  body('quantity').optional({ values: 'null' }).isFloat({ min: 0, max: 999999 }),
+  body('unit').optional().isIn(UNITS),
+  body('expiry_date').optional({ values: 'null' }).isISO8601({ strict: true }),
+];
+
+const UPDATABLE = ['quantity', 'unit', 'expiry_date'] as const;
+
 export async function updateFridgeItem(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    const { quantity, unit, expiry_date } = req.body;
+    const fields = UPDATABLE.filter((f) => f in req.body);
+    if (fields.length === 0) throw new AppError('Nothing to update', 422);
 
+    // Column names come from UPDATABLE, never from the request
+    const sets = fields.map((f, i) => `${f} = $${i + 1}`).join(', ');
     const result = await query(
-      `UPDATE fridge_items
-       SET quantity = COALESCE($1, quantity),
-           unit = COALESCE($2, unit),
-           expiry_date = COALESCE($3, expiry_date),
-           updated_at = NOW()
-       WHERE id = $4 AND user_id = $5
+      `UPDATE fridge_items SET ${sets}, updated_at = NOW()
+       WHERE id = $${fields.length + 1} AND user_id = $${fields.length + 2}
        RETURNING *`,
-      [quantity, unit, expiry_date, req.params.id, req.user!.id]
+      [...fields.map((f) => req.body[f]), req.params.id, req.user!.id]
     );
 
     if (!result.rowCount || result.rowCount === 0) throw new AppError('Item not found', 404);

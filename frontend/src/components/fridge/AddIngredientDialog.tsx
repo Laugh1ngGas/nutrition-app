@@ -430,7 +430,8 @@ function CreateFoodStep({
   );
 }
 
-function DetailsStep({
+// Also the edit form for a fridge item, which has no "change product" link (no onBack)
+export function DetailsStep({
   food,
   quantity,
   setQuantity,
@@ -440,14 +441,14 @@ function DetailsStep({
   setExpiryDate,
   onBack,
 }: {
-  food: Food;
+  food: Pick<Food, "name" | "brand">;
   quantity: string;
   setQuantity: (v: string) => void;
   unit: UnitType;
   setUnit: (v: UnitType) => void;
   expiryDate: string;
   setExpiryDate: (v: string) => void;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -457,7 +458,7 @@ function DetailsStep({
           <div className="text-sm font-medium">{food.name}</div>
           {food.brand && <div className="text-xs text-muted-foreground">{food.brand}</div>}
         </div>
-        <button type="button" onClick={onBack} className="text-xs text-primary hover:underline">{t("addIng.change")}</button>
+        {onBack && <button type="button" onClick={onBack} className="text-xs text-primary hover:underline">{t("addIng.change")}</button>}
       </div>
 
       <div className="grid grid-cols-2 gap-3">

@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { ExpiryBadge } from "@/components/fridge/ExpiryBadge";
 import { AddIngredientDialog } from "@/components/fridge/AddIngredientDialog";
+import { EditFridgeItemDialog } from "@/components/fridge/EditFridgeItemDialog";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Refrigerator, ArrowRight, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Refrigerator, ArrowRight, Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useFridge, removeFridgeItem } from "@/integrations/api/hooks";
@@ -24,6 +25,7 @@ function FridgePage() {
   const [tab, setTab] = useState(ALL);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<FridgeItem | null>(null);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -67,6 +69,7 @@ function FridgePage() {
       </div>
 
       <AddIngredientDialog open={dialogOpen} onOpenChange={setDialogOpen} onAdded={refetch} />
+      <EditFridgeItemDialog item={editing} onClose={() => setEditing(null)} onSaved={refetch} />
 
       {count > 0 && (
         <div className="mb-6 flex gap-2 overflow-x-auto">
@@ -105,14 +108,23 @@ function FridgePage() {
                 {/* Category emoji off for now: categories can be wrong (eggs were "dairy") */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="pt-1 font-semibold">{item.name}</div>
-                  <button
-                    onClick={() => handleRemove(item)}
-                    disabled={removingId === item.id}
-                    aria-label={t("fridge.remove", { name: item.name })}
-                    className="rounded-md p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    {removingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                  </button>
+                  <div className="flex shrink-0">
+                    <button
+                      onClick={() => setEditing(item)}
+                      aria-label={t("fridge.edit", { name: item.name })}
+                      className="rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => handleRemove(item)}
+                      disabled={removingId === item.id}
+                      aria-label={t("fridge.remove", { name: item.name })}
+                      className="rounded-md p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      {removingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
                 <div className="mt-1 text-sm text-muted-foreground">
                   {item.quantity != null ? `${Number(item.quantity)} ${t(`unit.${item.unit}`)}` : t(`unit.${item.unit}`)}

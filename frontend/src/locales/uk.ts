@@ -298,6 +298,11 @@ export const uk: Record<MessageKey, Message> = {
   "fridge.emptyText": "Додайте перший продукт, щоб почати.",
   "fridge.remove": "Видалити {name}",
   "fridge.removeError": "Не вдалося видалити продукт — спробуйте ще раз",
+  "fridge.edit": "Змінити {name}",
+  "fridge.editTitle": "Змінити продукт",
+  "fridge.editSave": "Зберегти",
+  "fridge.edited": "{name}: зміни збережено",
+  "fridge.editError": "Не вдалося зберегти зміни — спробуйте ще раз",
   "fridge.noExpiry": "Термін не вказано",
   "fridge.ready": {
     one: "{count} продукт готовий до планування",
